@@ -34,6 +34,15 @@ namespace FoodCourt.Controllers
             });
         }
 
+        [HttpPost("import")]
+        public async Task<dynamic> ImportFoods(List<FoodViewModel> models)
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.ImportFoodsAsync(models);
+            });
+        }
+
         [HttpPost]
         public async Task<dynamic> CreateFood(FoodViewModel model)
         {
