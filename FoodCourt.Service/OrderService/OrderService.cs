@@ -12,7 +12,7 @@ namespace FoodCourt.Service.OrderService
 {
     public interface IOrderService : IBaseService<Order, OrderViewModel>
     {
-
+        Task<OrderViewModel> GetOrderForUserAsync(int id, int userId);
     }
 
     public class OrderService : BaseService<Order, OrderViewModel>, IOrderService
@@ -23,6 +23,11 @@ namespace FoodCourt.Service.OrderService
             IHttpContextAccessor httpContext) : base(unitOfWork, mapper)
         {
             this._httpContext = httpContext;
+        }
+
+        public async Task<OrderViewModel> GetOrderForUserAsync(int id, int userId)
+        {
+            return await this.FirstOrDefaultAsync(o => o.Id == id && o.UserId == userId);
         }
 
     }
