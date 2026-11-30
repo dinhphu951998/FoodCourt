@@ -15,6 +15,7 @@ using FoodCourt.Service.CategoryService;
 using FoodCourt.Service.FoodService;
 using FoodCourt.Service.IdentityService;
 using FoodCourt.Service.UnitOfWork;
+using FoodCourt.Service.OrderService;
 using FoodCourt.Service.StoreService;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -172,6 +173,7 @@ namespace FoodCourt
             services.AddScoped<IUnitOfWork, MyUnitOfWork>();
             services.AddScoped<MyUnitOfWork>();
             services.AddScoped<IStoreService, StoreService>();
+            services.AddScoped<IOrderService, OrderService>();
             services.AddScoped<IFoodService, FoodService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<FoodValidation>();
