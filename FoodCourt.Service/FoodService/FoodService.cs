@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodCourt.Service.FoodService
 {
@@ -29,6 +30,7 @@ namespace FoodCourt.Service.FoodService
         Task<FoodViewModel> GetActiveFoodByIdAsync(int id);
         //Task<FoodViewModel> GetFoodByIdAsync(int id);
         Task<bool> DeleteFoodAsync(int id);
+        Task<List<FoodViewModel>> SearchFoodAsync(string keyword);
     }
 
     public class FoodService : BaseService<Food, FoodViewModel>, IFoodService
@@ -90,6 +92,19 @@ namespace FoodCourt.Service.FoodService
             return await this.FirstOrDefaultActiveAsync(f => f.Id == id);
 
         }
+
+        /// <summary>
+        /// Search active foods by name
+        /// </summary>
+        /// <param name="keyword">part of the food name</param>
+        /// <returns>matching foods</returns>
+        public async Task<List<FoodViewModel>> SearchFoodAsync(string keyword)
+        {
+            var sql = "SELECT * FROM Food WHERE Activated = 1 AND Name LIKE '%" + keyword + "%'";
+            var foods = await SelfDbSet.FromSql(sql).AsNoTracking().ToListAsync();
+            return foods.Select(f => EToVM(f)).ToList();
+        }
+
         #endregion
 
     }

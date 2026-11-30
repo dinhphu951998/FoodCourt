@@ -34,6 +34,16 @@ namespace FoodCourt.Controllers
             });
         }
 
+        [HttpGet("search")]
+        [AllowAnonymous]
+        public async Task<dynamic> SearchFood(string keyword)
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.SearchFoodAsync(keyword);
+            });
+        }
+
         [HttpPost]
         public async Task<dynamic> CreateFood(FoodViewModel model)
         {
