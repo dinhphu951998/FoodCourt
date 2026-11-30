@@ -19,6 +19,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using System.Net;
+using System.Text;
 
 namespace FoodCourt.Service.FoodService
 {
@@ -29,6 +32,7 @@ namespace FoodCourt.Service.FoodService
         Task<FoodViewModel> GetActiveFoodByIdAsync(int id);
         //Task<FoodViewModel> GetFoodByIdAsync(int id);
         Task<bool> DeleteFoodAsync(int id);
+        Task<string> GetMenuHtmlAsync(int storeId);
     }
 
     public class FoodService : BaseService<Food, FoodViewModel>, IFoodService
@@ -90,6 +94,23 @@ namespace FoodCourt.Service.FoodService
             return await this.FirstOrDefaultActiveAsync(f => f.Id == id);
 
         }
+
+        /// <summary>
+        /// Printable HTML menu of a store
+        /// </summary>
+        public async Task<string> GetMenuHtmlAsync(int storeId)
+        {
+            var foods = await GetActiveAsNoTracking(f => f.StoreId == storeId).ToListAsync();
+            var sb = new StringBuilder();
+            sb.Append("<html><body><h1>Menu</h1><ul>");
+            foreach (var f in foods)
+            {
+                sb.Append("<li><b>" + f.Name + "</b> - " + f.Description + " ($" + f.Price + ")</li>");
+            }
+            sb.Append("</ul></body></html>");
+            return sb.ToString();
+        }
+
         #endregion
 
     }

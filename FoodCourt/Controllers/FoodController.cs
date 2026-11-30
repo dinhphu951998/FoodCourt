@@ -34,6 +34,14 @@ namespace FoodCourt.Controllers
             });
         }
 
+        [HttpGet("menu")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetMenu(int storeId)
+        {
+            var html = await service.GetMenuHtmlAsync(storeId);
+            return Content(html, "text/html");
+        }
+
         [HttpPost]
         public async Task<dynamic> CreateFood(FoodViewModel model)
         {
