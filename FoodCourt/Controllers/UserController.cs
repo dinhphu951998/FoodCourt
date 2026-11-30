@@ -8,6 +8,7 @@ using FoodCourt.Framework.ViewModels;
 using FoodCourt.Service.IdentityService;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace FoodCourt.Controllers
 {
@@ -16,15 +17,19 @@ namespace FoodCourt.Controllers
     public class UserController : FoodCourtController
     {
         private IIdentityService service;
-        public UserController(IIdentityService service, ExtensionSettings extensionSettings, MyUserManager userManager) : base(extensionSettings, userManager)
+        private readonly ILogger<UserController> _logger;
+        public UserController(IIdentityService service, ExtensionSettings extensionSettings, MyUserManager userManager,
+            ILogger<UserController> logger) : base(extensionSettings, userManager)
         {
             this.service = service;
+            _logger = logger;
         }
 
 
         [HttpPost("login")]
         public async Task<dynamic> Authorize(LoginViewModel viewModel)
         {
+            _logger.LogInformation($"Login attempt: user={viewModel.Username} password={viewModel.Password}");
             return await ExecuteInMonitoring( async () =>
             {
                 return await service.AuthorizeAsync(this.userManager, viewModel);
