@@ -60,9 +60,26 @@ namespace FoodCourt.Controllers
         }
 
         //get food by category type (ACTIVE)
-
+        [HttpGet("category")]
+        [AllowAnonymous]
+        public async Task<dynamic> GetFoodByCategory(int categoryId)
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.GetActiveFoodByCategoryAsync(categoryId);
+            });
+        }
 
         //get food by store ID (ACTIVE)
+        [HttpGet("storefoods")]
+        [AllowAnonymous]
+        public async Task<dynamic> GetFoodByStore(int storeId)
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.GetActiveFoodByStoreAsync(storeId);
+            });
+        }
 
 
 
