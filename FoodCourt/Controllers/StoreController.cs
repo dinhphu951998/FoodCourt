@@ -27,7 +27,7 @@ namespace FoodCourt.Controllers
         {
             return await ExecuteInMonitoring(async () =>
             {
-                return await service.GetStoreByIdAsync(1);
+                return await service.GetStoreByIdAsync(id);
             });
         }
         [HttpPost()]
