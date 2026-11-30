@@ -1,4 +1,5 @@
 ﻿using Doitsu.Service.Core;
+using FoodCourt.Framework;
 using FoodCourt.Framework.Constants;
 using FoodCourt.Framework.Models;
 using FoodCourt.Framework.ViewModels;
@@ -29,6 +30,10 @@ namespace FoodCourt.Service.FoodService
 
         public async Task<bool> IsValidToCreate(FoodViewModel viewModel)
         {
+            if (viewModel.Price.HasValue && viewModel.Price.Value <= 0)
+            {
+                throw new FoodCourtException(ErrorMessage.PRICE_NOT_VALID);
+            }
             await storeValidation.IsEmpty(viewModel.StoreId.Value);
             await categoryValidation.IsEmpty(viewModel.CategoryId.Value);
             return true;
