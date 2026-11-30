@@ -12,6 +12,8 @@ using FoodCourt.Framework.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,15 +34,18 @@ namespace FoodCourt.Service.IdentityService
         private readonly SignInManager<MyIdentity> _signInManager;
         private ExternalAuthenticationFactory _externalAuthenticationFactory;
         private ExtensionSettings _extensionSettings;
+        private readonly ILogger<IdentityService> _logger;
 
         public IdentityService(IUnitOfWork unitOfWork, IMapper mapper, 
             IHttpContextAccessor httpContext, SignInManager<MyIdentity> signInManager,
-            ExternalAuthenticationFactory _externalAuthenticationFactory, ExtensionSettings _extensionSettings) : base(unitOfWork, mapper)
+            ExternalAuthenticationFactory _externalAuthenticationFactory, ExtensionSettings _extensionSettings,
+            ILogger<IdentityService> logger) : base(unitOfWork, mapper)
         {
             this._httpContext = httpContext;
             this._signInManager = signInManager;
             this._externalAuthenticationFactory = _externalAuthenticationFactory;
             this._extensionSettings = _extensionSettings;
+            this._logger = logger;
         }
 
         public async Task<TokenAuthorizeModel> AuthorizeAsync(MyUserManager userManager, LoginViewModel viewModel)
@@ -67,6 +72,7 @@ namespace FoodCourt.Service.IdentityService
             
             if (result.Succeeded)
             {
+                _logger.LogInformation("New user registered: " + JsonConvert.SerializeObject(viewModel));
                 await updateOtherInfoForIdentity(userManager, identity);
                 return await identity.AuthorizeAsync(userManager, _extensionSettings.appSettings);
             }
