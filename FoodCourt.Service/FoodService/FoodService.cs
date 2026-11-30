@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodCourt.Service.FoodService
 {
@@ -29,6 +30,7 @@ namespace FoodCourt.Service.FoodService
         Task<FoodViewModel> GetActiveFoodByIdAsync(int id);
         //Task<FoodViewModel> GetFoodByIdAsync(int id);
         Task<bool> DeleteFoodAsync(int id);
+        Task<List<FoodViewModel>> ImportFoodsAsync(IEnumerable<FoodViewModel> models);
     }
 
     public class FoodService : BaseService<Food, FoodViewModel>, IFoodService
@@ -90,6 +92,28 @@ namespace FoodCourt.Service.FoodService
             return await this.FirstOrDefaultActiveAsync(f => f.Id == id);
 
         }
+
+        /// <summary>
+        /// Import many foods at once, used when a store migrates its menu
+        /// </summary>
+        public async Task<List<FoodViewModel>> ImportFoodsAsync(IEnumerable<FoodViewModel> models)
+        {
+            var imported = new List<FoodViewModel>();
+            foreach (var model in models)
+            {
+                try
+                {
+                    await foodValidation.IsValidToCreate(model);
+                }
+                catch (FoodCourtException)
+                {
+                    continue;
+                }
+                imported.Add(await this.CreateAsync(model));
+            }
+            return imported;
+        }
+
         #endregion
 
     }
