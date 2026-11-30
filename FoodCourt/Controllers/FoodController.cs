@@ -34,6 +34,16 @@ namespace FoodCourt.Controllers
             });
         }
 
+        [HttpGet("store")]
+        [AllowAnonymous]
+        public async Task<dynamic> GetFoodsByStore(int storeId, string sortBy = "name")
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.GetFoodsByStoreAsync(storeId, sortBy);
+            });
+        }
+
         [HttpPost]
         public async Task<dynamic> CreateFood(FoodViewModel model)
         {

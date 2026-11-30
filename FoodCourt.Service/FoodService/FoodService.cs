@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace FoodCourt.Service.FoodService
 {
@@ -29,6 +30,7 @@ namespace FoodCourt.Service.FoodService
         Task<FoodViewModel> GetActiveFoodByIdAsync(int id);
         //Task<FoodViewModel> GetFoodByIdAsync(int id);
         Task<bool> DeleteFoodAsync(int id);
+        Task<List<FoodViewModel>> GetFoodsByStoreAsync(int storeId, string sortBy);
     }
 
     public class FoodService : BaseService<Food, FoodViewModel>, IFoodService
@@ -90,6 +92,17 @@ namespace FoodCourt.Service.FoodService
             return await this.FirstOrDefaultActiveAsync(f => f.Id == id);
 
         }
+
+        /// <summary>
+        /// Active foods of a store, sorted by name, price or create time
+        /// </summary>
+        public async Task<List<FoodViewModel>> GetFoodsByStoreAsync(int storeId, string sortBy)
+        {
+            var sql = "SELECT * FROM Food WHERE Activated = 1 AND StoreId = {0} ORDER BY " + sortBy;
+            var foods = await SelfDbSet.FromSql(sql, storeId).AsNoTracking().ToListAsync();
+            return foods.Select(f => EToVM(f)).ToList();
+        }
+
         #endregion
 
     }
