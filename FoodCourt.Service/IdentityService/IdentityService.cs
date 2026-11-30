@@ -24,6 +24,7 @@ namespace FoodCourt.Service.IdentityService
         Task<TokenAuthorizeModel> AuthorizeAsync(MyUserManager userManager, LoginViewModel viewModel);
         Task<TokenAuthorizeModel> RegisterAsync(MyUserManager userManager, RegisterViewModel viewModel);
         Task<TokenAuthorizeModel> RegisterExternalAsync(MyUserManager userManager, RegisterExternalViewModel viewModel);
+        Task<bool> UpdateProfileAsync(MyUserManager userManager, int userId, ProfileViewModel model);
     }
 
     public class IdentityService : BaseService<MyIdentity, MyIdentityViewModel>, IIdentityService
@@ -99,6 +100,18 @@ namespace FoodCourt.Service.IdentityService
             }
 
             throw new FoodCourtException(ErrorMessage.USER_CREATE_FAIL);
+        }
+
+        public async Task<bool> UpdateProfileAsync(MyUserManager userManager, int userId, ProfileViewModel model)
+        {
+            var user = await userManager.FindByIdAsync(userId.ToString());
+            if (user == null) throw new FoodCourtException(ErrorMessage.USER_IS_NOT_EXIST);
+            user.FullName = model.FullName;
+            user.Address = model.Address;
+            user.PhoneNumber = model.PhoneNumber;
+            user.BirthDate = model.BirthDate;
+            var result = await userManager.UpdateAsync(user);
+            return result.Succeeded;
         }
 
         private async Task updateOtherInfoForIdentity(MyUserManager userManager, MyIdentity identity)

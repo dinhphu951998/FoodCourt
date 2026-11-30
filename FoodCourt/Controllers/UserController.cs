@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using FoodCourt.Framework.Helpers;
 using FoodCourt.Framework.Models;
 using FoodCourt.Framework.ViewModels;
 using FoodCourt.Service.IdentityService;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,6 +40,16 @@ namespace FoodCourt.Controllers
             return await ExecuteInMonitoring(async () =>
             {
                 return await service.RegisterAsync(this.userManager, viewModel);
+            });
+        }
+
+        [HttpPut("profile/{id}")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        public async Task<dynamic> UpdateProfile(int id, ProfileViewModel model)
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.UpdateProfileAsync(this.userManager, id, model);
             });
         }
 
