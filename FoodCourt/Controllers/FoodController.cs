@@ -34,6 +34,15 @@ namespace FoodCourt.Controllers
             });
         }
 
+        [HttpPut("price")]
+        public async Task<dynamic> UpdateFoodPrice(int id, double price)
+        {
+            return await ExecuteInMonitoring(async () =>
+            {
+                return await service.UpdateFoodPriceAsync(id, price);
+            });
+        }
+
         [HttpPost]
         public async Task<dynamic> CreateFood(FoodViewModel model)
         {
