@@ -15,6 +15,7 @@ namespace FoodCourt.Framework.ViewModels
         public bool? Activated { get; set; }
         public DateTime? ReceiveTime { get; set; }
         public int? UserId { get; set; }
+        public string Status { get; set; }
 
     }
 }

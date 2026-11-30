@@ -12,7 +12,7 @@ namespace FoodCourt.Service.OrderService
 {
     public interface IOrderService : IBaseService<Order, OrderViewModel>
     {
-
+        Task<OrderViewModel> MarkAsPaidAsync(int orderId);
     }
 
     public class OrderService : BaseService<Order, OrderViewModel>, IOrderService
@@ -23,6 +23,13 @@ namespace FoodCourt.Service.OrderService
             IHttpContextAccessor httpContext) : base(unitOfWork, mapper)
         {
             this._httpContext = httpContext;
+        }
+
+        public async Task<OrderViewModel> MarkAsPaidAsync(int orderId)
+        {
+            var order = await this.FindByIdAsync(orderId);
+            order.Status = "Paid";
+            return await this.UpdateAsync(order);
         }
 
     }
